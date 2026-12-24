@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Feliz Cumpleaños, Dani ✨</title>
+  <!-- Google Fonts: Estilo cuento elegante + cuerpo legible -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ===== VARIABLES Y PALETA DE COLORES (VERDE + DORADO + CREMA) ===== */
+    :root {
+      --green-deep: #0b261c;
+      --green-forest: #123c2d;
+      --green-emerald: #1f5c45;
+      --green-sage: #5c8a72;
+      --gold-light: #fff0b3;
+      --gold-main: #f4c44e;
+      --gold-dark: #c48f1d;
+      --cream-paper: #fdf6e3;
+      --cream-edge: #e9d9b4;
+      --ink-dark: #25332b;
+      --ink-soft: #43574b;
+    }
+
+    /* ===== RESET Y BASE ===== */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: 'Nunito', sans-serif;
+      color: var(--cream-paper);
+      background: linear-gradient(180deg, #071912 0%, var(--green-deep) 28%, var(--green-forest) 65%, #194d3a 100%);
+      position: relative;
+      /* Bloquea scroll hasta abrir el sobre */
+    }
+
+    body.envelope-closed {
+      overflow: hidden;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    /* Botón flotante para pausar/reanudar música */
+    .music-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--gold-main);
+      background: rgba(11, 38, 28, 0.85);
+      backdrop-filter: blur(6px);
+      color: var(--gold-light);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
+      transition: opacity 0.35s ease, transform 0.35s ease, background 0.2s ease;
+    }
+
+    .music-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .music-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* ===== CANVAS DE FONDO (LINTERNAS, ESTRELLAS, DESTELLOS TÁCTILES, CONFETI) ===== */
+    #magic-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Brillo ambiental suave tipo bosque encantado */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(244, 196, 78, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 80% 70%, rgba(92, 138, 114, 0.22) 0%, transparent 50%),
+        radial-gradient(circle at 50% 100%, rgba(244, 196, 78, 0.15) 0%, transparent 40%);
+    }
+
+    /* Enredaderas decorativas en esquinas superiores */
+    .corner-vine {
+      position: fixed;
+      top: 0;
+      width: min(160px, 38vw);
+      height: auto;
+      z-index: 2;
+      pointer-events: none;
+      opacity: 0.85;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+    }
+    .corner-vine.left {
+      left: 0;
+    }
+    .corner-vine.right {
+      right: 0;
+      transform: scaleX(-1);
+    }
+
+    /* ===== CONTENEDOR PRINCIPAL ===== */
+    .scene {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem 4rem;
+      transition: padding 0.8s ease;
+    }
+
+    /* ===== SECCIÓN DEL SOBRE INTERACTIVO ===== */
+    .envelope-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 82vh;
+      width: 100%;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease, min-height 0.8s ease;
+    }
+
+    body.envelope-open .envelope-stage {
+      min-height: auto;
+      margin-top: 1.5rem;
+      margin-bottom: 1.5rem;
+      transform: scale(0.76);
+      opacity: 0.92;
+    }
+
+    /* Banderines sutiles de cumpleaños arriba del sobre */
+    .bunting-wrap {
+      width: min(360px, 90vw);
+      margin-bottom: 1.2rem;
+      opacity: 0.95;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+      animation: floatGentle 5s ease-in-out infinite;
+    }
+
+    .envelope-hint {
+      margin-bottom: 1.8rem;
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 3.8vw, 1.25rem);
+      color: var(--gold-light);
+      text-shadow: 0 2px 12px rgba(244, 196, 78, 0.45);
+      letter-spacing: 0.4px;
+      animation: pulseText 2.4s ease-in-out infinite;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    body.envelope-open .envelope-hint {
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      margin-bottom: 0;
+      height: 0;
+      overflow: hidden;
+    }
+
+    /* Sobre 3D ilustrado */
+    .envelope-wrapper {
+      position: relative;
+      width: min(330px, 86vw);
+      aspect-ratio: 3 / 2;
+      perspective: 1200px;
+      cursor: pointer;
+      user-select: none;
+      filter: drop-shadow(0 20px 35px rgba(0, 0, 0, 0.55));
+      transition: transform 0.35s ease;
+      animation: floatEnvelope 4.5s ease-in-out infinite;
+    }
+
+    .envelope-wrapper:hover {
+      transform: translateY(-6px) scale(1.02);
+    }
+
+    .envelope-wrapper:active {
+      transform: scale(0.98);
+    }
+
+    body.envelope-open .envelope-wrapper {
+      animation: none;
+      cursor: default;
+    }
+
+    .envelope-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(145deg, #215e46, #143d2d);
+      border-radius: 14px;
+      border: 2px solid var(--gold-main);
+      overflow: hidden;
+    }
+
+    /* Tarjeta interior que asoma y sube al abrir */
+    .letter-peek {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      bottom: 8%;
+      height: 82%;
+      background: linear-gradient(180deg, #fffaf0 0%, var(--cream-paper) 100%);
+      border-radius: 10px;
+      border: 2px solid var(--gold-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 16%;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      transform: translateY(0);
+      transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+      z-index: 2;
+    }
+
+    .letter-peek span {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(1.5rem, 6vw, 2rem);
+      color: var(--green-forest);
+      text-shadow: 0 1px 0 rgba(244, 196, 78, 0.4);
+    }
+
+    body.envelope-open .letter-peek {
+      transform: translateY(-58%);
+    }
+
+    /* Cuerpo frontal del sobre (triángulos laterales e inferior) */
+    .envelope-front {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .envelope-front svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 14px;
+    }
+
+    /* Solapa superior animada en 3D */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.1s linear 0.4s;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .envelope-flap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.3));
+    }
+
+    body.envelope-open .envelope-flap {
+      transform: rotateX(175deg);
+      z-index: 1;
+    }
+
+    /* Sello de cera dorado con el sol (estilo Rapunzel) */
+    .wax-seal {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: clamp(58px, 16vw, 70px);
+      height: clamp(58px, 16vw, 70px);
+      transform: translate(-50%, -44%);
+      z-index: 5;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffe699, var(--gold-main) 55%, #b57e12 100%);
+      border: 2px solid #fff2be;
+      box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.45),
+        inset 0 2px 6px rgba(255, 255, 255, 0.6),
+        inset 0 -4px 8px rgba(133, 88, 7, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      animation: sealGlow 2.6s ease-in-out infinite;
+    }
+
+    body.envelope-open .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -44%) scale(1.35);
+      pointer-events: none;
+      animation: none;
+    }
+
+    /* Indicador para hacer scroll una vez abierto */
+    .scroll-cue {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.5rem;
+      margin-bottom: 1.5rem;
+      color: var(--gold-light);
+      font-size: 0.92rem;
+      letter-spacing: 0.5px;
+      opacity: 0;
+      animation: bounceCue 2s infinite;
+      transition: opacity 0.8s ease;
+    }
+
+    body.envelope-open .scroll-cue {
+      display: flex;
+      opacity: 1;
+    }
+
+    /* ===== CARTA DE PAPEL CREMA DESPLEGABLE ===== */
+    .letter-container {
+      width: 100%;
+      max-width: 660px;
+      margin: 0 auto;
+      display: none;
+      opacity: 0;
+      transform: translateY(45px);
+      transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.envelope-open .letter-container {
+      display: block;
+    }
+
+    body.letter-visible .letter-container {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .parchment {
+      position: relative;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(244, 196, 78, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 100% 100%, rgba(92, 138, 114, 0.1) 0%, transparent 40%),
+        linear-gradient(180deg, #fffcf2 0%, var(--cream-paper) 55%, #f7ebd0 100%);
+      color: var(--ink-dark);
+      border-radius: 24px;
+      padding: clamp(2rem, 6vw, 3.6rem) clamp(1.4rem, 5.5vw, 3.2rem);
+      border: 3px solid var(--gold-main);
+      box-shadow:
+        0 24px 55px rgba(0, 0, 0, 0.5),
+        inset 0 0 0 6px rgba(255, 252, 242, 0.9),
+        inset 0 0 0 8px rgba(196, 143, 29, 0.38);
+      overflow: hidden;
+    }
+
+    .letter-header {
+      text-align: center;
+      margin-bottom: 2.2rem;
+    }
+
+    .sun-divider {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 0.6rem;
+      display: block;
+      filter: drop-shadow(0 3px 6px rgba(196, 143, 29, 0.3));
+    }
+
+    .letter-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.4rem, 8.5vw, 3.6rem);
+      color: var(--green-forest);
+      line-height: 1.15;
+      margin-bottom: 0.4rem;
+    }
+
+    .letter-subtitle {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(0.92rem, 3.4vw, 1.05rem);
+      color: var(--gold-dark);
+      letter-spacing: 1px;
+    }
+
+    .gold-rule {
+      height: 2px;
+      width: 65%;
+      margin: 1.4rem auto 0;
+      background: linear-gradient(90deg, transparent, var(--gold-main), transparent);
+      border: none;
+    }
+
+    /* Párrafos con animación progresiva al hacer scroll */
+    .letter-paragraph {
+      font-size: clamp(1.06rem, 3.8vw, 1.22rem);
+      line-height: 1.82;
+      color: var(--ink-dark);
+      margin-bottom: 2rem;
+      text-align: left;
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .letter-paragraph.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Cierre centrado sin recuadro */
+    .letter-closing {
+      margin-top: 2.2rem;
+      padding: 0.6rem 0.4rem;
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-weight: 600;
+      font-size: clamp(1.12rem, 4.2vw, 1.32rem);
+      line-height: 1.7;
+      color: var(--green-forest);
+      opacity: 0;
+      transform: translateY(32px) scale(0.97);
+      transition: opacity 0.95s ease, transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .letter-closing.revealed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* ===== ACCIONES INTERACTIVAS AL FINAL ===== */
+    .actions-section {
+      margin-top: 2.4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .actions-section.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .btn-lantern {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      padding: 0.95rem 1.9rem;
+      border-radius: 999px;
+      border: 2px solid var(--gold-light);
+      background: linear-gradient(135deg, var(--green-emerald), var(--green-forest));
+      color: var(--gold-light);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: clamp(1rem, 3.8vw, 1.08rem);
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(18, 60, 45, 0.35), 0 0 0 0 rgba(244, 196, 78, 0.5);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+      touch-action: manipulation;
+    }
+
+    .btn-lantern:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px rgba(18, 60, 45, 0.45), 0 0 18px rgba(244, 196, 78, 0.5);
+    }
+
+    .btn-lantern:active {
+      transform: scale(0.96);
+    }
+
+    .btn-reclose {
+      background: transparent;
+      border: none;
+      color: var(--ink-soft);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      cursor: pointer;
+      padding: 0.45rem 0.9rem;
+      transition: color 0.25s ease;
+    }
+
+    .btn-reclose:hover {
+      color: var(--green-forest);
+    }
+
+    /* Mensaje flotante elegante (sin alert()) */
+    .wish-toast {
+      position: fixed;
+      bottom: 1.8rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(30px);
+      background: linear-gradient(135deg, #103528, #1d5741);
+      color: var(--gold-light);
+      border: 1.5px solid var(--gold-main);
+      padding: 0.85rem 1.4rem;
+      border-radius: 999px;
+      font-size: clamp(0.92rem, 3.5vw, 1rem);
+      font-weight: 600;
+      text-align: center;
+      max-width: 92vw;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 50;
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .wish-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== KEYFRAMES ===== */
+    @keyframes floatEnvelope {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes pulseText {
+      0%, 100% { opacity: 0.78; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.03); }
+    }
+
+    @keyframes sealGlow {
+      0%, 100% {
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), 0 0 10px rgba(244, 196, 78, 0.35), inset 0 2px 6px rgba(255, 255, 255, 0.6);
+      }
+      50% {
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), 0 0 24px rgba(244, 196, 78, 0.8), inset 0 2px 6px rgba(255, 255, 255, 0.8);
+      }
+    }
+
+    @keyframes bounceCue {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(7px); }
+    }
+
+    /* ===== AJUSTES RESPONSIVOS ===== */
+    @media (min-width: 768px) {
+      .scene {
+        padding: 3rem 2rem 5rem;
+      }
+      .envelope-wrapper {
+        width: 390px;
+      }
+      body.envelope-open .envelope-stage {
+        transform: scale(0.8);
+      }
+    }
+  </style>
+</head>
+<body class="envelope-closed">
+  <!-- Audio de Dropbox (raw=1 para reproducción directa) -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="https://www.dropbox.com/scl/fi/vnvruky5856dwhhxjvjes/Veo-en-ti-la-luz.mp3?rlkey=stops99cr5rt0ru3ry522y9n5&st=hgcahjms&raw=1" type="audio/mpeg" />
+  </audio>
+
+  <button type="button" class="music-btn" id="music-btn" aria-label="Pausar o reanudar música">
+    <span id="music-icon">⏸</span>
+    <span id="music-label">Pausar música</span>
+  </button>
+
+  <!-- Brillo ambiental -->
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- Canvas de fondo interactivo (linternas estilo Rapunzel, estrellas, chispas táctiles, confeti) -->
+  <canvas id="magic-canvas" aria-hidden="true"></canvas>
+
+  <!-- Enredaderas y flores doradas decorativas (SVG) -->
+  <svg class="corner-vine left" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M-10 20 C 40 25, 60 75, 110 85 C 135 90, 155 110, 165 130" stroke="#4f8268" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M15 -5 C 25 45, 55 95, 45 155" stroke="#3c6e54" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="48" cy="48" rx="14" ry="7" transform="rotate(-30 48 48)" fill="#5c9c7a"/>
+    <ellipse cx="88" cy="82" rx="13" ry="6.5" transform="rotate(25 88 82)" fill="#498565"/>
+    <ellipse cx="44" cy="112" rx="12" ry="6" transform="rotate(-45 44 112)" fill="#6eb08c"/>
+    <circle cx="115" cy="86" r="6" fill="#f4c44e"/>
+    <circle cx="115" cy="86" r="2.5" fill="#fff5cc"/>
+    <circle cx="48" cy="148" r="5" fill="#f4c44e"/>
+    <circle cx="48" cy="148" r="2" fill="#fff5cc"/>
+  </svg>
+
+  <svg class="corner-vine right" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M-10 20 C 40 25, 60 75, 110 85 C 135 90, 155 110, 165 130" stroke="#4f8268" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M15 -5 C 25 45, 55 95, 45 155" stroke="#3c6e54" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="48" cy="48" rx="14" ry="7" transform="rotate(-30 48 48)" fill="#5c9c7a"/>
+    <ellipse cx="88" cy="82" rx="13" ry="6.5" transform="rotate(25 88 82)" fill="#498565"/>
+    <ellipse cx="44" cy="112" rx="12" ry="6" transform="rotate(-45 44 112)" fill="#6eb08c"/>
+    <circle cx="115" cy="86" r="6" fill="#f4c44e"/>
+    <circle cx="115" cy="86" r="2.5" fill="#fff5cc"/>
+    <circle cx="48" cy="148" r="5" fill="#f4c44e"/>
+    <circle cx="48" cy="148" r="2" fill="#fff5cc"/>
+  </svg>
+
+  <main class="scene">
+    <!-- ===== ETAPA 1: SOBRE INTERACTIVO ===== -->
+    <section class="envelope-stage" id="envelope-stage">
+      <!-- Banderines sutiles de cumpleaños -->
+      <svg class="bunting-wrap" viewBox="0 0 360 65" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M10 10 Q180 55 350 10" stroke="#f4c44e" stroke-width="2.2" fill="none"/>
+        <polygon points="35,19 65,26 48,48" fill="#2e7a5c" stroke="#f4c44e" stroke-width="1"/>
+        <polygon points="88,29 120,34 102,56" fill="#f4c44e"/>
+        <polygon points="145,35 178,36 161,59" fill="#4f8f72" stroke="#f4c44e" stroke-width="1"/>
+        <polygon points="200,35 233,31 217,56" fill="#fff0b3"/>
+        <polygon points="255,27 288,21 274,47" fill="#2e7a5c" stroke="#f4c44e" stroke-width="1"/>
+        <polygon points="305,18 332,12 322,38" fill="#f4c44e"/>
+      </svg>
+
+      <p class="envelope-hint">Toca el sobre para abrir tu carta ✨</p>
+
+      <!-- Sobre animado -->
+      <div class="envelope-wrapper" id="envelope" role="button" tabindex="0" aria-label="Toca el sobre para abrir tu carta de cumpleaños">
+        <!-- Fondo interior del sobre -->
+        <div class="envelope-back"></div>
+
+        <!-- Carta crema que asoma al abrir -->
+        <div class="letter-peek">
+          <span>Para Dani ✨</span>
+        </div>
+
+        <!-- Solapa frontal del sobre -->
+        <div class="envelope-front">
+          <svg viewBox="0 0 330 220" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="envLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#276b50"/>
+                <stop offset="100%" stop-color="#174533"/>
+              </linearGradient>
+              <linearGradient id="envRight" x1="100%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#24644b"/>
+                <stop offset="100%" stop-color="#15402f"/>
+              </linearGradient>
+              <linearGradient id="envBottom" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#1a4c39"/>
+                <stop offset="100%" stop-color="#2b7557"/>
+              </linearGradient>
+            </defs>
+            <!-- Lado izquierdo -->
+            <polygon points="0,0 165,118 0,220" fill="url(#envLeft)" stroke="#d9aa38" stroke-width="1.2"/>
+            <!-- Lado derecho -->
+            <polygon points="330,0 165,118 330,220" fill="url(#envRight)" stroke="#d9aa38" stroke-width="1.2"/>
+            <!-- Triángulo inferior -->
+            <polygon points="0,220 165,108 330,220" fill="url(#envBottom)" stroke="#f4c44e" stroke-width="1.6"/>
+          </svg>
+        </div>
+
+        <!-- Solapa superior que se abre en 3D -->
+        <div class="envelope-flap">
+          <svg viewBox="0 0 330 128" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="flapGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#2f7e5f"/>
+                <stop offset="100%" stop-color="#1d523d"/>
+              </linearGradient>
+            </defs>
+            <polygon points="0,0 330,0 165,122" fill="url(#flapGrad)" stroke="#f4c44e" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <!-- Sello de cera dorado con el sol -->
+        <div class="wax-seal" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="11" fill="#8f5f06"/>
+            <path d="M32 6 L36 18 L28 18 Z M32 58 L36 46 L28 46 Z M6 32 L18 28 L18 36 Z M58 32 L46 28 L46 36 Z M13 13 L23 20 L19 25 Z M51 13 L45 24 L40 19 Z M13 51 L19 40 L24 45 Z M51 51 L40 45 L45 40 Z" fill="#8f5f06"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="scroll-cue" id="scroll-cue">
+        <span>Desliza hacia abajo para leer</span>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ===== ETAPA 2: CARTA COMPLETA CON LECTURA AL HACER SCROLL ===== -->
+    <section class="letter-container" id="letter-container" aria-label="Carta de cumpleaños para Dani">
+      <article class="parchment">
+        <header class="letter-header">
+          <!-- Sol dorado minimalista estilo cuento -->
+          <svg class="sun-divider" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="40" cy="40" r="13" fill="#f4c44e" stroke="#c48f1d" stroke-width="2"/>
+            <g stroke="#d9a126" stroke-width="2.5" stroke-linecap="round">
+              <line x1="40" y1="8" x2="40" y2="20"/>
+              <line x1="40" y1="60" x2="40" y2="72"/>
+              <line x1="8" y1="40" x2="20" y2="40"/>
+              <line x1="60" y1="40" x2="72" y2="40"/>
+              <line x1="17" y1="17" x2="26" y2="26"/>
+              <line x1="54" y1="54" x2="63" y2="63"/>
+              <line x1="63" y1="17" x2="54" y2="26"/>
+              <line x1="26" y1="54" x2="17" y2="63"/>
+            </g>
+          </svg>
+          <h1 class="letter-title">¡Feliz Cumpleaños, Dani!</h1>
+          <p class="letter-subtitle">Una carta para una persona especial</p>
+          <hr class="gold-rule" />
+        </header>
+
+        <!-- Párrafo 1 -->
+        <p class="letter-paragraph reveal-item">
+          Holuuuuuuu, te deseo un feliiiiz cumpleaños, mi niña 🎂. Que te la pases superbién, le pido a Dios que te guarde y bendiga 🙏, y espero que logres cumplir muchas de tus metas 🌟.
+        </p>
+
+        <!-- Párrafo 2 -->
+        <p class="letter-paragraph reveal-item">
+          Eres una persona muy especial para mi vida 💖, sabes que siempre estaré para ti, nunca dudes en pedir ayuda si lo necesitas. Te has vuelto parte de mi vida, y en estos casi 4 años de conocerte, ninguna pelea nos ha separado 🤝.
+        </p>
+
+        <!-- Párrafo 3 -->
+        <p class="letter-paragraph reveal-item">
+          Estoy orgulloso de ti 👏. Sigue adelante, no te detengas en seguir tus sueños y, sobre todo, nunca te alejes de Dios, que él sea el centro de tu vida y de cada decisión que tomes ✨.
+        </p>
+
+        <!-- Párrafo 4 (cierre centrado sin recuadro) -->
+        <p class="letter-closing reveal-item">
+          Te amo, Dani ❤️. Te mando un fuerteee abrazo 🤗 y muchas bendiciones 🙌.
+        </p>
+
+        <!-- Botones interactivos al final -->
+        <div class="actions-section reveal-item">
+          <button type="button" class="btn-lantern" id="launch-lantern-btn">
+            <span>Lanzar una linterna</span>
+          </button>
+          <button type="button" class="btn-reclose" id="reclose-btn">
+            Volver a cerrar el sobre
+          </button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Toast de mensaje al lanzar una linterna -->
+  <div class="wish-toast" id="wish-toast" role="status" aria-live="polite">
+    ¡Feliz cumpleaños, Dani! Que tu deseo brille muy alto ✨🎂
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==========================================================
+         1. CANVAS MÁGICO: LINTERNAS, ESTRELLAS, CHISPAS Y CONFETI
+         ========================================================== */
+      const canvas = document.getElementById('magic-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+
+      const lanterns = [];
+      const stars = [];
+      const sparkles = [];
+      const confetti = [];
+
+      function resizeCanvas() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function initStars() {
+        stars.length = 0;
+        const count = Math.min(55, Math.floor((width * height) / 14000));
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 1.8 + 0.6,
+            alpha: Math.random(),
+            speed: Math.random() * 0.018 + 0.006,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function createLantern(options = {}) {
+        const isSpecial = Boolean(options.special);
+        const scale = isSpecial ? (Math.random() * 0.35 + 1.1) : (Math.random() * 0.65 + 0.45);
+        return {
+          x: options.x !== undefined ? options.x : Math.random() * width,
+          y: options.y !== undefined ? options.y : height + 40 + Math.random() * 80,
+          w: 22 * scale,
+          h: 30 * scale,
+          vy: isSpecial ? -(Math.random() * 1.1 + 1.5) : -(Math.random() * 0.45 + 0.25),
+          swayAmp: Math.random() * 0.6 + 0.25,
+          swaySpeed: Math.random() * 0.018 + 0.008,
+          phase: Math.random() * Math.PI * 2,
+          alpha: isSpecial ? 1 : Math.random() * 0.35 + 0.6,
+          special: isSpecial
+        };
+      }
+
+      function initLanterns() {
+        lanterns.length = 0;
+        const count = Math.min(18, Math.max(9, Math.floor(width / 75)));
+        for (let i = 0; i < count; i++) {
+          const l = createLantern();
+          l.y = Math.random() * height;
+          lanterns.push(l);
+        }
+      }
+
+      initStars();
+      initLanterns();
+
+      function spawnSparkles(x, y, amount = 10) {
+        const colors = ['#fff5cc', '#f4c44e', '#ffd97a', '#a8e6c1'];
+        for (let i = 0; i < amount; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 2.6 + 0.7;
+          sparkles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.5,
+            size: Math.random() * 3.5 + 1.8,
+            life: 1,
+            decay: Math.random() * 0.025 + 0.018,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      }
+
+      function spawnConfettiBurst(originX, originY, amount = 55) {
+        const colors = ['#f4c44e', '#fff0b3', '#2e8b64', '#6ec49c', '#fdf6e3', '#d9a126'];
+        for (let i = 0; i < amount; i++) {
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+          const speed = Math.random() * 7 + 2.5;
+          confetti.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.5,
+            w: Math.random() * 7 + 4,
+            h: Math.random() * 4 + 3,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.25,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            gravity: 0.14,
+            life: 1,
+            decay: Math.random() * 0.008 + 0.006
+          });
+        }
+      }
+
+      function drawLantern(l) {
+        ctx.save();
+        ctx.translate(l.x, l.y);
+        ctx.globalAlpha = l.alpha;
+
+        const glowRadius = l.w * (l.special ? 2.6 : 1.9);
+        const grad = ctx.createRadialGradient(0, 0, l.w * 0.15, 0, 0, glowRadius);
+        grad.addColorStop(0, l.special ? 'rgba(255, 240, 179, 0.75)' : 'rgba(255, 224, 130, 0.45)');
+        grad.addColorStop(1, 'rgba(244, 196, 78, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, glowRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        const bodyGrad = ctx.createLinearGradient(0, -l.h / 2, 0, l.h / 2);
+        bodyGrad.addColorStop(0, '#ffd166');
+        bodyGrad.addColorStop(0.55, '#f4b942');
+        bodyGrad.addColorStop(1, '#fff2b2');
+        ctx.fillStyle = bodyGrad;
+
+        ctx.beginPath();
+        ctx.roundRect(-l.w / 2, -l.h / 2, l.w, l.h, l.w * 0.28);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(181, 126, 18, 0.65)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fff9d6';
+        ctx.beginPath();
+        ctx.arc(0, l.h * 0.28, l.w * 0.18, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.phase += s.speed;
+          const opacity = 0.25 + (Math.sin(s.phase) * 0.5 + 0.5) * 0.75;
+          ctx.fillStyle = `rgba(255, 240, 179, ${opacity.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (let i = lanterns.length - 1; i >= 0; i--) {
+          const l = lanterns[i];
+          l.phase += l.swaySpeed;
+          l.x += Math.sin(l.phase) * l.swayAmp;
+          l.y += l.vy;
+          drawLantern(l);
+
+          if (l.y < -80) {
+            if (l.special) {
+              lanterns.splice(i, 1);
+            } else {
+              lanterns[i] = createLantern({ y: height + 40 });
+            }
+          }
+        }
+
+        for (let i = sparkles.length - 1; i >= 0; i--) {
+          const p = sparkles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            sparkles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (let i = confetti.length - 1; i >= 0; i--) {
+          const c = confetti[i];
+          c.x += c.vx;
+          c.y += c.vy;
+          c.vy += c.gravity;
+          c.rot += c.vRot;
+          c.life -= c.decay;
+          if (c.life <= 0 || c.y > height + 20) {
+            confetti.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.rot);
+          ctx.globalAlpha = c.life;
+          ctx.fillStyle = c.color;
+          ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+          ctx.restore();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      animate();
+
+      window.addEventListener('pointerdown', (e) => {
+        spawnSparkles(e.clientX, e.clientY, 10);
+      });
+
+      /* ==========================================================
+         2. MÚSICA, INTERACCIÓN DEL SOBRE Y SCROLL REVEAL
+         ========================================================== */
+      const bgMusic = document.getElementById('bg-music');
+      const musicBtn = document.getElementById('music-btn');
+      const musicIcon = document.getElementById('music-icon');
+      const musicLabel = document.getElementById('music-label');
+      const envelope = document.getElementById('envelope');
+      const launchBtn = document.getElementById('launch-lantern-btn');
+      const recloseBtn = document.getElementById('reclose-btn');
+      const toast = document.getElementById('wish-toast');
+      const revealItems = document.querySelectorAll('.reveal-item');
+
+      let isOpen = false;
+      let toastTimeout = null;
+
+      function syncMusicButton() {
+        if (bgMusic.paused) {
+          musicIcon.textContent = '▶';
+          musicLabel.textContent = 'Reproducir';
+        } else {
+          musicIcon.textContent = '⏸';
+          musicLabel.textContent = 'Pausar música';
+        }
+      }
+
+      musicBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (bgMusic.paused) {
+          bgMusic.play().catch(() => {});
+        } else {
+          bgMusic.pause();
+        }
+        syncMusicButton();
+      });
+
+      bgMusic.addEventListener('play', syncMusicButton);
+      bgMusic.addEventListener('pause', syncMusicButton);
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('revealed');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.16, rootMargin: '0px 0px -40px 0px' }
+      );
+
+      function openEnvelope() {
+        if (isOpen) return;
+        isOpen = true;
+
+        bgMusic.play().catch(() => {});
+        musicBtn.classList.add('visible');
+        syncMusicButton();
+
+        const rect = envelope.getBoundingClientRect();
+        spawnConfettiBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 65);
+        spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, 22);
+
+        document.body.classList.remove('envelope-closed');
+        document.body.classList.add('envelope-open');
+
+        setTimeout(() => {
+          document.body.classList.add('letter-visible');
+          revealItems.forEach((el) => observer.observe(el));
+        }, 420);
+      }
+
+      function closeEnvelope() {
+        isOpen = false;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        setTimeout(() => {
+          document.body.classList.remove('letter-visible');
+          document.body.classList.remove('envelope-open');
+          document.body.classList.add('envelope-closed');
+          revealItems.forEach((el) => {
+            el.classList.remove('revealed');
+          });
+        }, 350);
+      }
+
+      envelope.addEventListener('click', openEnvelope);
+      envelope.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openEnvelope();
+        }
+      });
+
+      recloseBtn.addEventListener('click', closeEnvelope);
+
+      launchBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const rect = launchBtn.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.top;
+
+        lanterns.push(createLantern({ x: x, y: height - 20, special: true }));
+        spawnConfettiBurst(x, y, 42);
+        spawnSparkles(x, y, 18);
+
+        clearTimeout(toastTimeout);
+        toast.classList.add('show');
+        toastTimeout = setTimeout(() => {
+          toast.classList.remove('show');
+        }, 3800);
+      });
+    })();
+  </script>
+</body>
+</html>
